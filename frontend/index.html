@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor Street Studio</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 36rem;
+      margin: 3rem auto;
+      padding: 0 1rem;
+      line-height: 1.6;
+      color: #14282b;
+    }
+    h1 { margin-bottom: 0.25rem; }
+    form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+    label { display: grid; gap: 0.3rem; font-weight: 600; }
+    input, textarea {
+      font: inherit;
+      padding: 0.6rem;
+      border: 2px solid #14282b;
+      border-radius: 4px;
+    }
+    button {
+      font: inherit;
+      font-weight: 600;
+      padding: 0.7rem 1.4rem;
+      background: #f2b134;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+      justify-self: start;
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .trap { position: absolute; left: -9999px; }
+  </style>
+</head>
+<body>
+  <h1>Harbor Street Studio</h1>
+  <p>Clear design for small businesses. Tell us about your project.</p>
+
+  <form id="contact-form">
+    <label>Name <input name="name" required autocomplete="name"></label>
+    <label>Email <input name="email" type="email" required autocomplete="email"></label>
+    <label>Message <textarea name="message" rows="5" required></textarea></label>
+    <label class="trap" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off"></label>
+    <button type="submit">Send message</button>
+    <p id="note" role="status"></p>
+  </form>
+
+  <script>
+    const form = document.getElementById("contact-form");
+    const note = document.getElementById("note");
+    const button = form.querySelector("button");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      note.textContent = "Sending...";
+
+      try {
+        const response = await fetch("/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        if (response.ok) {
+          note.textContent = "Thanks, your message was received.";
+          form.reset();
+        } else {
+          note.textContent = "Please check your details and try again.";
+        }
+      } catch (error) {
+        note.textContent = "Could not reach the server. Please try again.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
