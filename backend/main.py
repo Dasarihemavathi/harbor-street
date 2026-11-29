@@ -18,8 +18,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Harbor Street Studio", lifespan=lifespan)
-
+app = FastAPI
 
 @app.get("/health")
 def health():
